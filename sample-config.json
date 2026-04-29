@@ -1,0 +1,11 @@
+{
+  "debug": false,
+  "bot": {
+    "telegram_bot_token": "token",
+    "chat_id": "abc"
+  }
+  "paperless": {
+    "url": "https://paperless.host",
+    "Token": "abcdefd43db33f"
+  }
+}

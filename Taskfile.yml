@@ -1,0 +1,30 @@
+---
+version: 3
+vars:
+  docker_namespace: andreas-marschke.name
+  docker_image: paperless-paperboy
+  docker_version: 1.0.1
+tasks:
+  all:
+    desc: Build local binary and container
+    cmds:
+      - task: compile
+  compile:
+    desc: Compile local architecture binary
+    dir: 
+    cmds:
+      - CGO_ENABLED=1 GOOS={{ OS }} GOARCH={{ ARCH }} go build -o ./paperboy ./cli/main.go
+  lint:
+    cmds:
+      - golangci-lint run --timeout 240s ./...
+  test:
+    cmds:
+      - go test -p 1 ./service
+      - go test ./service/bot 
+  docker:
+    desc: Build container
+    cmds:
+      - docker build --tag {{ .docker_namespace }}/{{ .docker_image }}:latest --tag {{ .docker_namespace }}/{{ .docker_image }}:{{ .docker_version }} --pull --file Dockerfile .
+      - docker tag {{ .docker_namespace }}/{{ .docker_image }}:latest {{ .docker_registry }}/{{ .docker_image }}
+      - docker tag {{ .docker_namespace }}/{{ .docker_image }}:{{ .docker_version }} {{ .docker_registry }}/{{ .docker_image }}
+      - docker push {{ .docker_registry }}/{{ .docker_image }}
